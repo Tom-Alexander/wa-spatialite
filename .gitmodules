@@ -1,0 +1,12 @@
+[submodule "vendor/wa-sqlite"]
+	path = vendor/wa-sqlite
+	url = https://github.com/rhashimoto/wa-sqlite.git
+[submodule "vendor/libspatialite"]
+	path = vendor/libspatialite
+	url = https://github.com/CGX-GROUP/libspatialite.git
+[submodule "vendor/geos"]
+	path = vendor/geos
+	url = https://github.com/libgeos/geos.git
+[submodule "vendor/PROJ"]
+	path = vendor/PROJ
+	url = https://github.com/OSGeo/PROJ.git

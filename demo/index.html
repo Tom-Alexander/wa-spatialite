@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>wa-spatialite demo</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        line-height: 1.45;
+        color: #1a1a1a;
+        background: #f6f7f9;
+      }
+      body {
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 1.25rem 1rem 2rem;
+      }
+      h1 {
+        font-size: 1.35rem;
+        font-weight: 600;
+        margin: 0 0 0.35rem;
+      }
+      .hint {
+        font-size: 0.875rem;
+        color: #555;
+        margin: 0 0 1rem;
+      }
+      #status {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.65rem;
+        border-radius: 6px;
+        background: #e8eaef;
+        margin-bottom: 1rem;
+      }
+      #status.ready {
+        background: #d4edda;
+        color: #155724;
+      }
+      #status.error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 7rem;
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+        padding: 0.5rem 0.6rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        resize: vertical;
+      }
+      button {
+        margin-top: 0.5rem;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.9rem;
+        border-radius: 6px;
+        border: 1px solid #333;
+        background: #222;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #444;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      #output {
+        margin-top: 1rem;
+        font-family: ui-monospace, monospace;
+        font-size: 0.82rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        padding: 0.75rem;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        min-height: 3rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>wa-spatialite</h1>
+    <p class="hint">
+      Build the WASM bundle first: <code>make wasm-spatialite-sync</code> (needs Emscripten). The demo imports
+      <code>../dist/wa-sqlite.mjs</code> and <code>../dist/wa-sqlite.wasm</code> as Vite assets (<code>?url</code>), not from the public folder.
+    </p>
+    <div id="status">Loading…</div>
+    <label for="sql">SQL</label>
+    <textarea id="sql" spellcheck="false"></textarea>
+    <button type="button" id="run" disabled>Run</button>
+    <div id="output"></div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

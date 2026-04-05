@@ -1,0 +1,57 @@
+{
+  "name": "wa-spatialite",
+  "version": "0.0.1",
+  "description": "SpatiaLite (GEOS, PROJ) linked into wa-sqlite as a single WebAssembly module for the browser or workers.",
+  "license": "MIT",
+  "author": "Tom Alexander <me@tomalexander.co.nz>",
+  "type": "module",
+  "main": "./dist/wa-sqlite.mjs",
+  "module": "./dist/wa-sqlite.mjs",
+  "exports": {
+    ".": "./dist/wa-sqlite.mjs",
+    "./sync": "./dist/wa-sqlite.mjs",
+    "./async": "./dist/wa-sqlite-async.mjs",
+    "./jspi": "./dist/wa-sqlite-jspi.mjs",
+    "./wa-sqlite.mjs": "./dist/wa-sqlite.mjs",
+    "./wa-sqlite.wasm": "./dist/wa-sqlite.wasm",
+    "./wa-sqlite-async.mjs": "./dist/wa-sqlite-async.mjs",
+    "./wa-sqlite-async.wasm": "./dist/wa-sqlite-async.wasm",
+    "./wa-sqlite-jspi.mjs": "./dist/wa-sqlite-jspi.mjs",
+    "./wa-sqlite-jspi.wasm": "./dist/wa-sqlite-jspi.wasm"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "spatialite",
+    "sqlite",
+    "webassembly",
+    "wasm",
+    "geos",
+    "proj",
+    "gis",
+    "spatial",
+    "wa-sqlite"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "wa-sqlite": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "wa-sqlite": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "demo": "vite",
+    "demo:preview": "vite preview",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}
