@@ -1,5 +1,8 @@
 /// <reference path="./vite-env.d.ts" />
 import { loadBenchmarkChart } from "./benchmark-chart";
+import { renderReadme } from "./render-readme";
+import { clearOutput, setOutputError, setOutputResult } from "./output-view";
+import { createSqlEditor } from "./sql-editor";
 import * as SQLite from "@wa-sqlite-api";
 import waSqliteMjsUrl from "../dist/wa-sqlite.mjs?url";
 import waSqliteWasmUrl from "../dist/wa-sqlite.wasm?url";
@@ -25,10 +28,12 @@ function setStatus(el: HTMLElement, text: string, kind: "load" | "ready" | "erro
   if (kind === "error") el.classList.add("error");
 }
 
+renderReadme();
+
 async function main() {
   const status = document.getElementById("status")!;
   const output = document.getElementById("output")!;
-  const sqlBox = document.getElementById("sql") as HTMLTextAreaElement;
+  const sqlHost = document.getElementById("sql-editor");
   const runBtn = document.getElementById("run") as HTMLButtonElement;
   const benchmarkHost = document.getElementById("benchmark-chart-host");
   if (benchmarkHost) {
@@ -38,7 +43,11 @@ async function main() {
     });
   }
 
-  sqlBox.value = defaultSql;
+  if (!sqlHost) {
+    setStatus(status, "Missing #sql-editor container.", "error");
+    return;
+  }
+  const { getSql } = createSqlEditor(sqlHost, defaultSql);
 
   try {
     const head = await fetch(waSqliteMjsUrl, { method: "HEAD" });
@@ -92,22 +101,22 @@ async function main() {
 
   runBtn.addEventListener("click", async () => {
     runBtn.disabled = true;
-    output.textContent = "";
+    clearOutput(output);
     try {
-      output.textContent = await runSql(sqlBox.value);
+      setOutputResult(output, await runSql(getSql()));
     } catch (e) {
-      output.textContent = e instanceof Error ? e.message : String(e);
+      setOutputError(output, e instanceof Error ? e.message : String(e));
     } finally {
       runBtn.disabled = false;
     }
   });
 
-  output.textContent = await runSql(sqlBox.value);
+  setOutputResult(output, await runSql(getSql()));
 }
 
 main().catch((e) => {
   const st = document.getElementById("status");
   const out = document.getElementById("output");
   if (st) setStatus(st, "Failed to start", "error");
-  if (out) out.textContent = e instanceof Error ? e.message : String(e);
+  if (out) setOutputError(out, e instanceof Error ? e.message : String(e));
 });

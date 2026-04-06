@@ -39,23 +39,48 @@ function layoutGroupTitles(layout: BenchmarkJson["layout"]): string[] {
     .map((c) => c.name as string);
 }
 
-export function parseBenchmarkComparisonRows(
-  data: BenchmarkJson,
-): { title: string; waMs: number; pgMs: number }[] {
+export type BenchmarkComparisonRow = {
+  title: string;
+  waMs: number;
+  pgMs: number;
+  /** Server PostGIS via `pg` (when benchmark included four engines). */
+  serverPostgisMs?: number;
+  /** Present when benchmark included node-spatialite (native mod_spatialite). */
+  nodeMs?: number;
+};
+
+export function parseBenchmarkComparisonRows(data: BenchmarkJson): BenchmarkComparisonRow[] {
   const titles = layoutGroupTitles(data.layout);
   const { benchmarks } = data;
-  const rows: { title: string; waMs: number; pgMs: number }[] = [];
+  const benchesPerGroup = titles.length > 0 ? benchmarks.length / titles.length : 0;
+  if (!Number.isInteger(benchesPerGroup) || benchesPerGroup < 2) {
+    return [];
+  }
+  const rows: BenchmarkComparisonRow[] = [];
   for (let i = 0; i < titles.length; i++) {
-    const wa = benchmarks[i * 2]?.runs[0]?.stats?.avg;
-    const pg = benchmarks[i * 2 + 1]?.runs[0]?.stats?.avg;
+    const base = i * benchesPerGroup;
+    const wa = benchmarks[base]?.runs[0]?.stats?.avg;
+    const pg = benchmarks[base + 1]?.runs[0]?.stats?.avg;
+    const serverPg =
+      benchesPerGroup >= 4 ? benchmarks[base + 2]?.runs[0]?.stats?.avg : undefined;
+    const nodeIdx = benchesPerGroup >= 4 ? base + 3 : base + 2;
+    const node =
+      benchesPerGroup >= 3 ? benchmarks[nodeIdx]?.runs[0]?.stats?.avg : undefined;
     if (typeof wa !== "number" || typeof pg !== "number") {
       continue;
     }
-    rows.push({
+    const row: BenchmarkComparisonRow = {
       title: titles[i]!,
       waMs: wa / 1e6,
       pgMs: pg / 1e6,
-    });
+    };
+    if (typeof serverPg === "number") {
+      row.serverPostgisMs = serverPg / 1e6;
+    }
+    if (typeof node === "number") {
+      row.nodeMs = node / 1e6;
+    }
+    rows.push(row);
   }
   return rows;
 }
@@ -66,28 +91,50 @@ function axisLabel(title: string): string {
 
 export function renderBenchmarkComparisonChart(
   canvas: HTMLCanvasElement,
-  rows: { title: string; waMs: number; pgMs: number }[],
+  rows: BenchmarkComparisonRow[],
   context: BenchmarkJson["context"],
 ): Chart {
+  const hasServerPostgis = rows.some((r) => r.serverPostgisMs !== undefined);
+  const hasNode = rows.some((r) => r.nodeMs !== undefined);
   const titleLines = ["Benchmark (mean / iter, ms)"];
+
+  const fontMono =
+    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+  const fg = "#abb2bf";
+  const fgMuted = "#818896";
+  const gridColor = "rgba(62, 68, 81, 0.95)";
+  const borderSubtle = "#3e4451";
 
   const options: ChartOptions<"bar"> = {
     indexAxis: "y",
     responsive: true,
     maintainAspectRatio: false,
+    color: fg,
     plugins: {
       title: {
         display: true,
         text: titleLines,
-        color: "#111",
-        font: { size: 13, weight: "bold" },
+        color: fg,
+        font: { family: fontMono, size: 12, weight: 600 },
         padding: { bottom: 6 },
       },
       legend: {
         position: "top",
-        labels: { boxWidth: 14, font: { size: 11 } },
+        labels: {
+          boxWidth: 14,
+          font: { family: fontMono, size: 10 },
+          color: fgMuted,
+        },
       },
       tooltip: {
+        backgroundColor: "#21252b",
+        titleColor: fg,
+        bodyColor: fgMuted,
+        titleFont: { family: fontMono, size: 11 },
+        bodyFont: { family: fontMono, size: 11 },
+        borderColor: borderSubtle,
+        borderWidth: 1,
         callbacks: {
           title: (items) => {
             const i = items[0]?.dataIndex;
@@ -102,39 +149,70 @@ export function renderBenchmarkComparisonChart(
     },
     scales: {
       x: {
-        title: { display: true, text: "ms", font: { size: 11 } },
-        ticks: { font: { size: 10 } },
-        grid: { color: "#e8eaef" },
+        title: {
+          display: true,
+          text: "ms",
+          font: { family: fontMono, size: 10 },
+          color: fgMuted,
+        },
+        ticks: { font: { family: fontMono, size: 9 }, color: fgMuted },
+        grid: { color: gridColor },
       },
       y: {
-        ticks: { font: { size: 10 }, autoSkip: false },
+        ticks: {
+          font: { family: fontMono, size: 9 },
+          color: fgMuted,
+          autoSkip: false,
+        },
         grid: { display: false },
       },
     },
   };
 
+  const datasets = [
+    {
+      label: "wa-spatialite",
+      data: rows.map((r) => r.waMs),
+      backgroundColor: "#61aeee",
+      borderColor: "#528bff",
+      borderWidth: 1,
+      borderRadius: 4,
+    },
+    {
+      label: "PGlite + PostGIS",
+      data: rows.map((r) => r.pgMs),
+      backgroundColor: "#c678dd",
+      borderColor: "#a855f7",
+      borderWidth: 1,
+      borderRadius: 4,
+    },
+  ];
+  if (hasServerPostgis) {
+    datasets.push({
+      label: "PostGIS (node-pg)",
+      data: rows.map((r) => r.serverPostgisMs ?? NaN),
+      backgroundColor: "#e5c07b",
+      borderColor: "#d19a66",
+      borderWidth: 1,
+      borderRadius: 4,
+    });
+  }
+  if (hasNode) {
+    datasets.push({
+      label: "node-spatialite (native)",
+      data: rows.map((r) => r.nodeMs ?? NaN),
+      backgroundColor: "#98c379",
+      borderColor: "#7cb342",
+      borderWidth: 1,
+      borderRadius: 4,
+    });
+  }
+
   return new Chart(canvas, {
     type: "bar",
     data: {
       labels: rows.map((r) => axisLabel(r.title)),
-      datasets: [
-        {
-          label: "wa-spatialite",
-          data: rows.map((r) => r.waMs),
-          backgroundColor: "#1e3a5f",
-          borderColor: "#152a45",
-          borderWidth: 1,
-          borderRadius: 4,
-        },
-        {
-          label: "PGlite + PostGIS",
-          data: rows.map((r) => r.pgMs),
-          backgroundColor: "#9a3412",
-          borderColor: "#7c2d12",
-          borderWidth: 1,
-          borderRadius: 4,
-        },
-      ],
+      datasets,
     },
     options,
   });
