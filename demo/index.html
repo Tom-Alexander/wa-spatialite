@@ -12,7 +12,7 @@
         background: #f6f7f9;
       }
       body {
-        max-width: 52rem;
+        max-width: 56rem;
         margin: 0 auto;
         padding: 1.25rem 1rem 2rem;
       }
@@ -87,19 +87,61 @@
         border-radius: 6px;
         min-height: 3rem;
       }
+      .benchmark-chart-section {
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #ddd;
+      }
+      .benchmark-chart-section h2 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 0 0 0.35rem;
+      }
+      .benchmark-chart-section .benchmark-hint {
+        font-size: 0.8rem;
+        color: #555;
+        margin: 0 0 0.75rem;
+      }
+      #benchmark-chart-host {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 0.75rem 0.85rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #benchmark-chart-host .benchmark-chart-canvas-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 44rem;
+        margin-inline: auto;
+      }
+      #benchmark-chart-host canvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .benchmark-chart-missing {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #666;
+        text-align: center;
+        max-width: 36rem;
+      }
     </style>
   </head>
   <body>
     <h1>wa-spatialite</h1>
-    <p class="hint">
-      Build the WASM bundle first: <code>make wasm-spatialite-sync</code> (needs Emscripten). The demo imports
-      <code>../dist/wa-sqlite.mjs</code> and <code>../dist/wa-sqlite.wasm</code> as Vite assets (<code>?url</code>), not from the public folder.
-    </p>
     <div id="status">Loading…</div>
     <label for="sql">SQL</label>
     <textarea id="sql" spellcheck="false"></textarea>
     <button type="button" id="run" disabled>Run</button>
     <div id="output"></div>
+    <section class="benchmark-chart-section" id="benchmark-chart-section">
+      <h2>Benchmark</h2>
+      <div id="benchmark-chart-host"></div>
+    </section>
     <script type="module" src="/main.ts"></script>
   </body>
 </html>

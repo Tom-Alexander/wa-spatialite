@@ -8,3 +8,5 @@
 /demo/dist
 
 node_modules
+
+benchmark/output

@@ -1,4 +1,5 @@
-/// <reference path="./ambient.d.ts" />
+/// <reference path="./vite-env.d.ts" />
+import { loadBenchmarkChart } from "./benchmark-chart";
 import * as SQLite from "@wa-sqlite-api";
 import waSqliteMjsUrl from "../dist/wa-sqlite.mjs?url";
 import waSqliteWasmUrl from "../dist/wa-sqlite.wasm?url";
@@ -29,6 +30,13 @@ async function main() {
   const output = document.getElementById("output")!;
   const sqlBox = document.getElementById("sql") as HTMLTextAreaElement;
   const runBtn = document.getElementById("run") as HTMLButtonElement;
+  const benchmarkHost = document.getElementById("benchmark-chart-host");
+  if (benchmarkHost) {
+    void loadBenchmarkChart(benchmarkHost).catch((e) => {
+      benchmarkHost.textContent =
+        e instanceof Error ? e.message : "Benchmark chart failed to load.";
+    });
+  }
 
   sqlBox.value = defaultSql;
 
