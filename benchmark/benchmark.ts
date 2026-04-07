@@ -6,8 +6,8 @@
  *   node --expose-gc ./node_modules/tsx/dist/cli.mjs benchmark/benchmark.ts
  * or: npm run benchmark
  *
- * Server PostGIS (`pg`): set `WA_BENCHMARK_PG_URL` or `DATABASE_URL`, or libpq env vars,
- * against a database where `CREATE EXTENSION postgis` is allowed.
+ * Server PostGIS (`pg`): requires a reachable Postgres with PostGIS (`WA_BENCHMARK_PG_URL`,
+ * `DATABASE_URL`, or libpq env). The Docker image sets `WA_BENCHMARK_PG_URL` and starts Postgres.
  *
  * Writes mitata results to benchmark/output/benchmark.json (layout, context, benchmarks).
  * Large fields stripped: stats/context samples arrays, mitata debug strings.

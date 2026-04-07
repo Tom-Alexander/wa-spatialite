@@ -19,6 +19,22 @@ function resolveClientConfig(): ClientConfig {
   return {};
 }
 
+function formatPgError(e: unknown): string {
+  if (e instanceof AggregateError && e.errors.length > 0) {
+    return e.errors
+      .map((x) => (x instanceof Error ? x.message : String(x)))
+      .filter(Boolean)
+      .join("; ");
+  }
+  if (e instanceof Error && e.message) {
+    const code = "code" in e && typeof (e as NodeJS.ErrnoException).code === "string"
+      ? ` [${(e as NodeJS.ErrnoException).code}]`
+      : "";
+    return `${e.message}${code}`;
+  }
+  return String(e);
+}
+
 function buildSuite(client: Client): BenchmarkSuite {
   const q = (sql: string) => client.query(sql).then(() => {});
   return {
@@ -50,9 +66,9 @@ const NODE_POSTGIS_LABEL = "PostGIS (node-pg)";
 
 /**
  * Server PostGIS via `pg`. Uses a session `TEMP TABLE pts` so the benchmark does not
- * overwrite application tables.
+ * overwrite application tables. Throws if the server is unreachable or PostGIS is unavailable.
  *
- * Connection: `WA_BENCHMARK_PG_URL` or `DATABASE_URL`, otherwise standard libpq env
+ * Connection: `WA_BENCHMARK_PG_URL` or `DATABASE_URL`, otherwise libpq env
  * (`PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, …).
  */
 export async function createNodePostgisEngine(pointCoords: PointCoord[]): Promise<BenchmarkEngine> {
@@ -61,8 +77,8 @@ export async function createNodePostgisEngine(pointCoords: PointCoord[]): Promis
     await client.connect();
   } catch (e) {
     const hint =
-      "Set WA_BENCHMARK_PG_URL or DATABASE_URL, or PGHOST/PGUSER/PGDATABASE for a PostGIS-enabled server.";
-    throw new Error(`node-postgres: could not connect (${e instanceof Error ? e.message : String(e)}).\n${hint}`, {
+      "Check WA_BENCHMARK_PG_URL / DATABASE_URL or PGHOST, PGPORT, PGUSER, PGDATABASE for a reachable PostGIS server.";
+    throw new Error(`node-postgres: could not connect (${formatPgError(e)}).\n${hint}`, {
       cause: e,
     });
   }
@@ -75,9 +91,7 @@ export async function createNodePostgisEngine(pointCoords: PointCoord[]): Promis
     }
   } catch (e) {
     client.end().catch(() => {});
-    throw new Error(`node-postgres: setup failed (${e instanceof Error ? e.message : String(e)}).`, {
-      cause: e,
-    });
+    throw new Error(`node-postgres: setup failed (${formatPgError(e)}).`, { cause: e });
   }
 
   const suite = buildSuite(client);

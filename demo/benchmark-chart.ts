@@ -189,7 +189,7 @@ export function renderBenchmarkComparisonChart(
   ];
   if (hasServerPostgis) {
     datasets.push({
-      label: "PostGIS (node-pg)",
+      label: "PostGIS (native)",
       data: rows.map((r) => r.serverPostgisMs ?? NaN),
       backgroundColor: "#e5c07b",
       borderColor: "#d19a66",
